@@ -1,58 +1,57 @@
-# Lesson Feedback Assistant — initial specification
+# Lesson Feedback Assistant — specification
 
 ## Purpose
 
-Convert structured teacher notes about one or more lessons into a concise, professional feedback report in Russian.
-
-The first version is intended for teacher review and editing. It must not publish or send reports automatically.
+Convert teacher-provided notes about one or more social studies lessons into a concise, structured Russian-language feedback draft. The draft is for teacher review and editing; the application must not publish or send reports automatically.
 
 ## Inputs
 
-- Class identifier (for example, 10A).
-- One or more lesson topics.
+- Class identifier.
+- One or more lesson topics, one per line.
 - Activities and concepts actually covered.
-- Observed strengths and difficulties.
-- Student participation notes, if supplied.
-- Recommendations, if supplied.
-- Optional length and tone settings.
+- Observed strengths and progress.
+- Difficulties actually observed.
+- Recommendations for further work.
+- Active students, only when the teacher explicitly supplies the relevant names.
 
-## Output structure
+Optional fields may be left blank.
 
-1. Topics covered.
-2. What the class worked on.
-3. Observed progress and difficulties.
-4. Recommendations for further work.
-5. Active students, only when names or descriptions are explicitly supplied and appropriate to include.
+## Output
 
-## Rules
+The generated draft contains:
 
-- Do not invent activities, achievements, difficulties, student names or participation.
-- If several topics are supplied, cover them in one combined report unless the user requests separate reports.
-- Distinguish observed facts from suggested next steps.
-- Use a businesslike, moderately positive tone without exaggerated praise.
-- Prefer concise wording and avoid repeating the same point.
-- If the notes are insufficient for a factual statement, omit it or mark the information as not provided.
-- Do not include sensitive personal information about students in sample data or public issues.
+1. Report title and class.
+2. Topics covered.
+3. What the class worked on, when supplied.
+4. Observed strengths, when supplied.
+5. Observed difficulties, when supplied.
+6. Recommendations, when supplied.
+7. Active students, only when explicitly supplied.
 
-## Acceptance checks
+All optional sections are omitted when their input is empty.
 
-A draft is acceptable when:
+## Core rules
 
-- Every factual statement is traceable to the supplied notes.
-- All supplied topics are represented.
-- No unsupported student-level claims appear.
-- Recommendations follow from the stated difficulties or learning goals.
-- The report is readable, editable and internally consistent.
+- Every factual statement must be traceable to the supplied notes.
+- Never invent attendance, participation, achievement, difficulty, student names or completed activities.
+- Several topic lines represent one combined report, not separate reports.
+- Preserve the teacher's meaning and wording; normalize whitespace and add terminal punctuation only when needed.
+- Use a businesslike, moderately positive tone. Do not exaggerate praise.
+- The suggested length is 150–180 words. This is a review target, not a reason to add filler or unsupported information.
+- The output is a draft and must be reviewed by a teacher.
+- Do not include personal or sensitive student data in public examples, tests, issues or pull requests.
 
-## Example input (fictional)
+## Privacy
 
-- Class: 9A
-- Topics: Social groups; Social status and roles
-- Activities: Compared formal and informal groups; identified examples of status and social roles.
-- Difficulty: Some students confused social status with social role.
+The current prototype does not implement a report database or user accounts. A hosted deployment may still process submitted text on the hosting provider's infrastructure. The interface therefore warns users not to enter identifying student information. Any future storage, analytics or AI integration requires a separate privacy review and clear disclosure.
 
-## Example output (fictional)
+## Acceptance criteria
 
-The class examined social groups, social status and social roles. Students compared formal and informal groups and identified examples of statuses and roles in social interaction. A difficulty remained in distinguishing a person's social position from the expected behavior associated with that position. Further practice should focus on comparing the two concepts and applying them to short situations.
+A change is acceptable when:
 
-This example is illustrative and does not describe real students or a real lesson.
+- all supplied topics appear in one report;
+- blank optional fields produce no empty headings;
+- supplied details are not altered in a way that changes their meaning;
+- no names or student-level claims appear unless explicitly supplied;
+- the report can be edited and downloaded;
+- unit tests cover the changed behavior.
