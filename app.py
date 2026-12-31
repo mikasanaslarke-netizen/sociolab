@@ -1,22 +1,26 @@
 import streamlit as st
 
-from sociolab.feedback import generate_feedback
+from sociolab.feedback import generate_feedback, word_count
 
-st.set_page_config(page_title="SocioLab — обратная связь", page_icon="📚", layout="centered")
+st.set_page_config(
+    page_title="SocioLab — обратная связь",
+    page_icon="📚",
+    layout="centered",
+)
 
 st.title("SocioLab")
 st.subheader("Помощник учителя: обратная связь по уроку")
 st.write(
-    "Заполните сведения о занятии. Приложение подготовит редактируемый черновик "
-    "и не будет добавлять факты, которых нет во входных данных."
+    "Заполните сведения о занятии. Приложение соберёт редактируемый черновик "
+    "из предоставленных вами фактов."
 )
 
 with st.form("feedback_form"):
     class_name = st.text_input("Класс", placeholder="Например, 10П")
     topics = st.text_area(
         "Темы урока",
-        placeholder="Каждую тему укажите с новой строки",
-        help="Если тем несколько, приложение объединит их в один общий отчёт.",
+        placeholder="Политическое сознание\nПолитическое поведение",
+        help="Каждую тему укажите с новой строки. Несколько тем войдут в один общий отчёт.",
     )
     activities = st.text_area(
         "Что делали на уроке",
@@ -24,27 +28,25 @@ with st.form("feedback_form"):
     )
     strengths = st.text_area(
         "Успехи и сильные стороны",
-        placeholder="Укажите только то, что действительно наблюдали.",
+        placeholder="Укажите только результаты, которые действительно наблюдали.",
     )
     difficulties = st.text_area(
         "Трудности",
-        placeholder="Какие вопросы вызвали затруднения?",
+        placeholder="Какие вопросы или задания вызвали затруднения?",
     )
     recommendations = st.text_area(
         "Рекомендации",
-        placeholder="Что стоит повторить или отработать?",
+        placeholder="Что следует повторить или дополнительно отработать?",
     )
     active_students = st.text_area(
         "Активные ученики (необязательно)",
-        placeholder="Укажите имена только если их нужно включить в отчёт.",
+        placeholder="Укажите имена только при необходимости и наличии оснований.",
     )
     submitted = st.form_submit_button("Сформировать черновик", type="primary")
 
 if submitted:
-    if not class_name.strip() or not topics.strip():
-        st.error("Укажите класс и хотя бы одну тему.")
-    else:
-        report = generate_feedback(
+    try:
+        st.session_state["generated_report"] = generate_feedback(
             class_name=class_name,
             topics=topics,
             activities=activities,
@@ -53,7 +55,8 @@ if submitted:
             recommendations=recommendations,
             active_students=active_students,
         )
-        st.session_state["generated_report"] = report
+    except ValueError as exc:
+        st.error(str(exc))
 
 if "generated_report" in st.session_state:
     st.divider()
@@ -64,6 +67,19 @@ if "generated_report" in st.session_state:
         height=360,
         key="editable_report",
     )
+
+    count = word_count(edited)
+    st.metric("Количество слов", count)
+    if count < 150:
+        st.info(
+            "Объём меньше 150 слов. При необходимости добавьте конкретные сведения "
+            "об уроке; приложение намеренно не увеличивает текст вымышленными деталями."
+        )
+    elif count > 180:
+        st.info("Объём превышает 180 слов. Проверьте текст на повторы и второстепенные детали.")
+    else:
+        st.success("Объём соответствует ориентиру 150–180 слов.")
+
     st.download_button(
         "Скачать отчёт (.txt)",
         data=edited,
@@ -72,6 +88,7 @@ if "generated_report" in st.session_state:
     )
 
 st.caption(
-    "SocioLab — ранняя версия. Перед использованием проверьте фактическую точность "
-    "и соответствие отчёта требованиям вашей школы."
+    "SocioLab — независимый проект на ранней стадии разработки. "
+    "Черновик требует проверки учителем. Не вводите сведения, позволяющие "
+    "идентифицировать учеников, особенно в публично размещённой версии приложения."
 )
