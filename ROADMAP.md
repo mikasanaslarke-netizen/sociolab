@@ -1,46 +1,51 @@
 # Roadmap
 
-This roadmap describes intentions, not completed functionality. Priorities may change based on teacher feedback and testing.
+This roadmap distinguishes shipped functionality from planned work. Priorities may change based on teacher feedback and testing.
 
 ## Phase 1 — Project foundation
 
-- [x] Create a public repository.
-- [x] Add an initial project description and license.
-- [ ] Define the first module's input and output contract.
-- [ ] Add sample data that contains no personal student information.
-- [ ] Document limitations and evaluation criteria.
+- [x] Create a public repository and add an open-source license.
+- [x] Document project goals, principles and limitations.
+- [x] Add an initial module specification.
+- [x] Add automated unit tests and a GitHub Actions workflow.
+- [x] Add contribution and security reporting guidance.
 
-## Phase 2 — Lesson feedback assistant
+## Phase 2 — Lesson Feedback Assistant
 
-- [ ] Build a simple Russian-language form for lesson notes.
-- [ ] Generate a structured draft from teacher-provided information.
-- [ ] Enforce a configurable length and neutral, professional tone.
-- [ ] Prevent unsupported claims about students or lesson outcomes.
-- [ ] Add test cases for incomplete, contradictory and multi-topic notes.
+- [x] Build a Russian-language Streamlit interface.
+- [x] Combine multiple lesson topics into one report.
+- [x] Omit optional sections when no teacher input is provided.
+- [x] Prevent the generator from inventing names, achievements or activities.
+- [x] Allow the teacher to edit and download the draft.
+- [x] Show the report word count and flag text outside the 150–180-word target.
+- [ ] Validate the draft format against multiple real teacher workflows using anonymized inputs.
+- [ ] Publish a hosted demo after reviewing hosting and privacy implications.
+- [ ] Gather and document feedback from external teachers.
 
-## Phase 3 — Exam preparation tools
+## Phase 3 — OGE/EGE practice tools
 
-- [ ] Define supported OGE/EGE task formats.
+- [ ] Define supported task formats using current public examination specifications.
 - [ ] Build topic-based practice generation.
-- [ ] Add answer keys and explanations where appropriate.
-- [ ] Review generated tasks against current official specifications before release.
+- [ ] Add answer keys and explanations with source references.
+- [ ] Review every released task against the relevant current specification.
 
 ## Phase 4 — Assessment support
 
-- [ ] Represent assessment criteria as explicit rubrics.
+- [ ] Represent assessment criteria as explicit, versioned rubrics.
 - [ ] Link each suggested score to evidence in the student's response.
 - [ ] Flag uncertain cases for teacher review.
-- [ ] Test consistency across representative anonymized answers.
+- [ ] Test consistency on representative anonymized answers.
 
-## Phase 5 — Release and community feedback
+## Phase 5 — Release and community
 
-- [ ] Publish installation and usage instructions.
-- [ ] Add contribution guidelines.
-- [ ] Collect feedback from teachers.
-- [ ] Publish versioned releases after testing.
+- [ ] Publish versioned releases after validation.
+- [ ] Collect independent teacher feedback.
+- [ ] Resolve issues and review external pull requests.
+- [ ] Publish a changelog for each release.
 
 ## Non-goals
 
 - Replacing the teacher's professional judgment.
 - Making autonomous high-stakes decisions about students.
-- Claiming official endorsement or affiliation with exam authorities.
+- Claiming official endorsement or affiliation with examination authorities.
+- Generating factual claims about a class without supporting teacher input.
