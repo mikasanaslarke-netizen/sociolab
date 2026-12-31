@@ -2,67 +2,73 @@
 
 **Open-source educational tools for social studies teachers and students preparing for Russian OGE and EGE exams.**
 
-SocioLab is an independent project exploring practical, transparent and teacher-oriented tools for social studies education. The initial focus is on reducing repetitive teacher workload while keeping educational decisions under the teacher's control.
+SocioLab is an independent, teacher-oriented project. Its first module helps teachers turn lesson notes into a consistent, editable feedback draft without inventing evidence about students or classroom activities.
 
-## Current prototype: Lesson Feedback Assistant
+> Status: early prototype. The project is not affiliated with or endorsed by any examination authority or education ministry.
 
-The first prototype is a Russian-language Streamlit application. A teacher enters lesson topics and notes; the app produces an editable feedback draft.
+## Current module: Lesson Feedback Assistant
 
-### Features
+The Russian-language Streamlit application:
 
-- Combines multiple lesson topics into one report.
-- Uses only information entered by the teacher.
-- Omits optional sections when no information is provided.
-- Does not invent student names, achievements or lesson activities.
-- Allows the teacher to edit and download the generated text.
+- combines multiple lesson topics into one report;
+- organizes teacher-provided information into clear sections;
+- omits optional sections when no information was supplied;
+- never invents student names, achievements, activities or difficulties;
+- lets the teacher edit and download the draft;
+- displays a word count and flags reports outside the suggested 150–180-word range without padding them with invented content.
 
-### Run locally
+The generator is deterministic: it formats the information entered by the teacher and does not call an AI service or send data to a third-party language model.
+
+## Run locally
 
 Requires Python 3.10 or newer.
 
 ```bash
+git clone https://github.com/mikasanaslarke-netizen/sociolab.git
+cd sociolab
 python -m venv .venv
 ```
 
-Activate the environment, then install dependencies:
+Activate the virtual environment, then install and run:
 
 ```bash
 pip install -r requirements.txt
 streamlit run app.py
 ```
 
-Open the local address printed by Streamlit in your browser.
+Open the local URL printed by Streamlit.
 
-### Run tests
+## Run tests
 
 ```bash
 python -m unittest discover -s tests -v
 ```
 
-## Project goals
+GitHub Actions runs the unit test suite on pushes and pull requests.
 
-- Help teachers prepare and adapt exam-practice materials.
-- Support structured assessment of student responses using published criteria.
-- Generate concise, consistent lesson feedback from teacher-provided notes.
-- Keep generated content editable and make assumptions visible.
-- Provide documentation in English while prioritizing a Russian-language user experience.
+## Privacy and responsible use
 
-## Principles
+- Treat every generated report as a draft that must be reviewed by a teacher.
+- Do not enter student names or other identifying information unless there is a clear, lawful and appropriate reason.
+- A public or hosted deployment may process input on the hosting provider's infrastructure. Review the host's privacy terms before entering any personal data.
+- The application does not currently save reports to a database. This should not be interpreted as a guarantee about the hosting platform's logs or infrastructure.
 
-1. **Teacher in control.** Generated content is a draft, not an automatic pedagogical decision.
-2. **No fabricated evidence.** The tool must not invent student performance, attendance, participation or lesson activities.
-3. **Transparent criteria.** Assessment support should show the criteria used and distinguish evidence from inference.
-4. **Privacy by design.** Do not enter personal student data unless a future version provides an appropriate, documented privacy model.
-5. **Small, testable releases.** Each feature should have clear inputs, outputs and examples before being described as complete.
+## Project principles
 
-## Planned modules
+1. **Teacher in control.** The application drafts text; the teacher makes pedagogical decisions.
+2. **No fabricated evidence.** Every factual statement must be traceable to teacher input.
+3. **Transparent assessment.** Future scoring tools must expose their criteria and evidence.
+4. **Privacy by design.** Public examples and tests must use fictional or anonymized information.
+5. **Small, testable releases.** Features are documented and tested before being described as complete.
 
-See [ROADMAP.md](ROADMAP.md) for planned milestones and [docs/teacher-feedback.md](docs/teacher-feedback.md) for the initial module specification.
+## Roadmap
+
+See [ROADMAP.md](ROADMAP.md) for planned work and [docs/teacher-feedback.md](docs/teacher-feedback.md) for the module specification.
 
 ## Contributing
 
-Issues, suggestions and pull requests are welcome. Please describe the problem, expected behavior and, where possible, a reproducible example.
+Bug reports, feature requests, documentation improvements and pull requests are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) before contributing. Please do not include personal student data in issues or pull requests.
 
 ## License
 
-This project is licensed under the MIT License. See [LICENSE](LICENSE).
+MIT. See [LICENSE](LICENSE).
