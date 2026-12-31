@@ -45,6 +45,7 @@ with st.form("feedback_form"):
     submitted = st.form_submit_button("Сформировать черновик", type="primary")
 
 if submitted:
+    st.session_state["generated_report"] = False
     try:
         report = generate_feedback(
             class_name=class_name,
