@@ -1,5 +1,7 @@
 # SocioLab
 
+[![Tests](https://github.com/mikasanaslarke-netizen/sociolab/actions/workflows/tests.yml/badge.svg)](https://github.com/mikasanaslarke-netizen/sociolab/actions/workflows/tests.yml)
+
 **Open-source educational tools for social studies teachers and students preparing for Russian OGE and EGE exams.**
 
 SocioLab is an independent, teacher-oriented project. Its first module helps teachers turn lesson notes into a consistent, editable feedback draft without inventing evidence about students or classroom activities.
@@ -37,6 +39,10 @@ streamlit run app.py
 ```
 
 Open the local URL printed by Streamlit.
+
+## Deploy a public demo
+
+See [docs/deployment.md](docs/deployment.md) for deployment instructions for Streamlit Community Cloud. The hosted app is public, so do not enter identifiable student information.
 
 ## Run tests
 
