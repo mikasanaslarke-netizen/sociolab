@@ -63,7 +63,7 @@ GitHub Actions runs the unit test suite on pushes and pull requests.
 
 ## Roadmap
 
-See [ROADMAP.md](ROADMAP.md) for planned work and [docs/teacher-feedback.md](docs/teacher-feedback.md) for the module specification.
+See [ROADMAP.md](ROADMAP.md) for planned work, [docs/teacher-feedback.md](docs/teacher-feedback.md) for the module specification, and [docs/examples.md](docs/examples.md) for a fictional input/output example.
 
 ## Contributing
 
