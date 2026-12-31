@@ -4,6 +4,41 @@
 
 SocioLab is an independent project exploring practical, transparent and teacher-oriented tools for social studies education. The initial focus is on reducing repetitive teacher workload while keeping educational decisions under the teacher's control.
 
+## Current prototype: Lesson Feedback Assistant
+
+The first prototype is a Russian-language Streamlit application. A teacher enters lesson topics and notes; the app produces an editable feedback draft.
+
+### Features
+
+- Combines multiple lesson topics into one report.
+- Uses only information entered by the teacher.
+- Omits optional sections when no information is provided.
+- Does not invent student names, achievements or lesson activities.
+- Allows the teacher to edit and download the generated text.
+
+### Run locally
+
+Requires Python 3.10 or newer.
+
+```bash
+python -m venv .venv
+```
+
+Activate the environment, then install dependencies:
+
+```bash
+pip install -r requirements.txt
+streamlit run app.py
+```
+
+Open the local address printed by Streamlit in your browser.
+
+### Run tests
+
+```bash
+python -m unittest discover -s tests -v
+```
+
 ## Project goals
 
 - Help teachers prepare and adapt exam-practice materials.
@@ -11,15 +46,6 @@ SocioLab is an independent project exploring practical, transparent and teacher-
 - Generate concise, consistent lesson feedback from teacher-provided notes.
 - Keep generated content editable and make assumptions visible.
 - Provide documentation in English while prioritizing a Russian-language user experience.
-
-## Planned modules
-
-| Module | Purpose | Status |
-| --- | --- | --- |
-| Lesson feedback assistant | Turn lesson notes into structured feedback for a class | Planned |
-| Exam practice generator | Create topic-focused OGE/EGE practice tasks | Planned |
-| Response assessment assistant | Support rubric-based review of extended answers | Planned |
-| Materials library | Organize reusable prompts and teacher-created resources | Planned |
 
 ## Principles
 
@@ -29,11 +55,9 @@ SocioLab is an independent project exploring practical, transparent and teacher-
 4. **Privacy by design.** Do not enter personal student data unless a future version provides an appropriate, documented privacy model.
 5. **Small, testable releases.** Each feature should have clear inputs, outputs and examples before being described as complete.
 
-## Current status
+## Planned modules
 
-The repository is at an early documentation stage. No production-ready application or AI integration is available yet.
-
-See [ROADMAP.md](ROADMAP.md) for planned milestones and [docs/teacher-feedback.md](docs/teacher-feedback.md) for the first proposed module.
+See [ROADMAP.md](ROADMAP.md) for planned milestones and [docs/teacher-feedback.md](docs/teacher-feedback.md) for the initial module specification.
 
 ## Contributing
 
