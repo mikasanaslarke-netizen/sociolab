@@ -46,7 +46,7 @@ with st.form("feedback_form"):
 
 if submitted:
     try:
-        st.session_state["generated_report"] = generate_feedback(
+        report = generate_feedback(
             class_name=class_name,
             topics=topics,
             activities=activities,
@@ -55,15 +55,16 @@ if submitted:
             recommendations=recommendations,
             active_students=active_students,
         )
+        st.session_state["generated_report"] = True
+        st.session_state["editable_report"] = report
     except ValueError as exc:
         st.error(str(exc))
 
-if "generated_report" in st.session_state:
+if st.session_state.get("generated_report"):
     st.divider()
     st.subheader("Черновик обратной связи")
     edited = st.text_area(
         "Проверьте и при необходимости отредактируйте текст",
-        value=st.session_state["generated_report"],
         height=360,
         key="editable_report",
     )
