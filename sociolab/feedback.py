@@ -1,15 +1,36 @@
-"""Generate a structured lesson feedback draft from teacher-provided notes."""
+"""Generate factual lesson-feedback drafts from teacher-provided notes."""
+
+from __future__ import annotations
+
+import re
 
 
 def _clean_lines(value: str) -> list[str]:
-    return [line.strip(" \t-•") for line in (value or "").splitlines() if line.strip(" \t-•")]
+    """Split a multiline field into clean, non-empty items."""
+    items: list[str] = []
+    for line in (value or "").splitlines():
+        item = re.sub(r"^(?:[-*•]\s*|\d+[.)]\s*)", "", line.strip()).strip()
+        if item:
+            items.append(item)
+    return items
+
+
+def _normalise_text(value: str) -> str:
+    """Collapse whitespace without changing the teacher's wording."""
+    return " ".join((value or "").split()).strip()
 
 
 def _sentence(value: str) -> str:
-    value = " ".join((value or "").split()).strip()
-    if not value:
-        return ""
-    return value if value.endswith((".", "!", "?")) else value + "."
+    """Add terminal punctuation only when the supplied text has none."""
+    value = _normalise_text(value)
+    if not value or value.endswith((".", "!", "?", "…")):
+        return value
+    return value + "."
+
+
+def word_count(value: str) -> int:
+    """Count words in Russian or English text."""
+    return len(re.findall(r"[A-Za-zА-Яа-яЁё0-9]+(?:[-’'][A-Za-zА-Яа-яЁё0-9]+)*", value or ""))
 
 
 def generate_feedback(
@@ -22,41 +43,38 @@ def generate_feedback(
     recommendations: str = "",
     active_students: str = "",
 ) -> str:
-    """Return a Russian report using only facts supplied by the teacher.
+    """Build one editable report using only facts provided by the teacher.
 
-    Multiple topics are combined into one report. Empty optional fields are omitted;
-    the function never invents student names, achievements or lesson activities.
+    Multiple topic lines are combined into one report. Empty optional fields are
+    omitted. The function does not infer student performance or invent details.
     """
-    class_name = " ".join((class_name or "").split()).strip()
-    topic_list = _clean_lines(topics)
+    class_name = _normalise_text(class_name)
+    topic_list = list(dict.fromkeys(_clean_lines(topics)))
+
     if not class_name:
         raise ValueError("Необходимо указать класс.")
     if not topic_list:
         raise ValueError("Необходимо указать хотя бы одну тему.")
 
-    sections = [f"Обратная связь по уроку обществознания. Класс: {class_name}."]
+    sections = [
+        "Обратная связь по уроку обществознания",
+        f"Класс: {class_name}",
+        f"Темы: {', '.join(topic_list)}.",
+    ]
 
-    topic_text = ", ".join(topic_list)
-    sections.append(f"На занятии рассмотрены следующие темы: {topic_text}.")
+    optional_sections = (
+        ("Что делали на уроке", activities),
+        ("Успехи и сильные стороны", strengths),
+        ("Возникшие трудности", difficulties),
+        ("Рекомендации", recommendations),
+    )
+    for heading, value in optional_sections:
+        text = _sentence(value)
+        if text:
+            sections.append(f"{heading}: {text}")
 
-    activity_text = _sentence(activities)
-    if activity_text:
-        sections.append(activity_text)
-
-    strength_text = _sentence(strengths)
-    if strength_text:
-        sections.append(f"К положительным результатам работы можно отнести: {strength_text}")
-
-    difficulty_text = _sentence(difficulties)
-    if difficulty_text:
-        sections.append(f"В ходе изучения материала возникли следующие затруднения: {difficulty_text}")
-
-    recommendation_text = _sentence(recommendations)
-    if recommendation_text:
-        sections.append(f"Для дальнейшей работы рекомендуется: {recommendation_text}")
-
-    student_list = _clean_lines(active_students)
-    if student_list:
-        sections.append("Отмечены за активную работу: " + ", ".join(student_list) + ".")
+    students = _clean_lines(active_students)
+    if students:
+        sections.append(f"Активные ученики: {', '.join(students)}.")
 
     return "\n\n".join(sections)
