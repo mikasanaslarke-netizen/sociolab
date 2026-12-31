@@ -4,6 +4,8 @@
 
 **Open-source educational tools for social studies teachers and students preparing for Russian OGE and EGE exams.**
 
+[Русская инструкция](README_RU.md) · [Deployment guide](docs/deployment.md)
+
 SocioLab is an independent, teacher-oriented project. Its first module helps teachers turn lesson notes into a consistent, editable feedback draft without inventing evidence about students or classroom activities.
 
 > Status: early prototype. The project is not affiliated with or endorsed by any examination authority or education ministry.
