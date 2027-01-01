@@ -2,6 +2,10 @@
 
 The repository is structured for deployment on [Streamlit Community Cloud](https://share.streamlit.io/). The app entrypoint is `app.py` in the repository root and its Python dependency is declared in `requirements.txt`.
 
+## Current public demo
+
+The deployed SocioLab prototype is available at [https://sociolab-social.streamlit.app/](https://sociolab-social.streamlit.app/). The app is currently a public, unauthenticated demo; use fictional or anonymized lesson notes only.
+
 ## Deployment steps
 
 1. Sign in to Streamlit Community Cloud using GitHub.
