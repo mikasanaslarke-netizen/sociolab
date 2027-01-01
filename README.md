@@ -8,7 +8,7 @@
 
 SocioLab is an independent, teacher-oriented open-source project. Its first module turns teacher-provided lesson notes into an editable Russian-language feedback draft.
 
-> **Current status:** early public prototype, version 0.3.1. The project is not affiliated with or endorsed by FIPI, any examination authority, or an education ministry.
+> **Current status:** early public prototype, version 0.3.2. The project is not affiliated with or endorsed by FIPI, any examination authority, or an education ministry.
 
 ## Current module: Lesson Feedback Assistant
 
@@ -29,6 +29,8 @@ The output:
 - removes duplicate surrounding quotation marks from topic names;
 - omits optional fields that were left blank;
 - uses neutral labels for practical work and participation instead of inserting extra subjects into teacher-provided text;
+- warns when a likely learning outcome or difficulty is entered in the wrong field;
+- removes a common accidental duplicate phrase in Russian student wording;
 - lets the teacher edit and download the draft;
 - displays the word count and flags drafts outside the suggested 150–180-word range.
 
