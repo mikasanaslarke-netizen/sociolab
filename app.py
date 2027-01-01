@@ -10,6 +10,7 @@ st.set_page_config(
 
 st.title("SocioLab")
 st.subheader("Помощник учителя: обратная связь по уроку")
+st.caption("Версия 0.2.0 · связный текст отчёта")
 st.write(
     "Заполните сведения о занятии. Приложение соберёт редактируемый черновик "
     "из предоставленных вами фактов."
@@ -24,7 +25,7 @@ with st.form("feedback_form"):
     )
     activities = st.text_area(
         "Что делали на уроке",
-        placeholder="Какие понятия разбирали, какие задания выполняли?",
+        placeholder="Какие понятия разбирали, какие задания и формы работы использовали?",
     )
     strengths = st.text_area(
         "Успехи и сильные стороны",
@@ -42,6 +43,11 @@ with st.form("feedback_form"):
         "Активные ученики (необязательно)",
         placeholder="Укажите имена только при необходимости и наличии оснований.",
     )
+    additional_observations = st.text_area(
+        "Дополнительные наблюдения (необязательно)",
+        placeholder="Конкретные ответы, примеры, ход обсуждения или другие факты урока.",
+        help="Добавляйте только то, что действительно наблюдали на занятии.",
+    )
     submitted = st.form_submit_button("Сформировать черновик", type="primary")
 
 if submitted:
@@ -55,6 +61,7 @@ if submitted:
             difficulties=difficulties,
             recommendations=recommendations,
             active_students=active_students,
+            additional_observations=additional_observations,
         )
         st.session_state["generated_report"] = True
         st.session_state["editable_report"] = report
@@ -74,8 +81,9 @@ if st.session_state.get("generated_report"):
     st.metric("Количество слов", count)
     if count < 150:
         st.info(
-            "Объём меньше 150 слов. При необходимости добавьте конкретные сведения "
-            "об уроке; приложение намеренно не увеличивает текст вымышленными деталями."
+            "Объём меньше 150 слов. Добавьте конкретные сведения: какие задания выполняли, "
+            "как отвечали ученики, какие ошибки или примеры наблюдались. Приложение не будет "
+            "увеличивать текст вымышленными деталями."
         )
     elif count > 180:
         st.info("Объём превышает 180 слов. Проверьте текст на повторы и второстепенные детали.")
