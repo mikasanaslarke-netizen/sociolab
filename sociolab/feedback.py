@@ -53,6 +53,17 @@ def _lower_first(value: str) -> str:
     return value[:1].lower() + value[1:]
 
 
+def _normalize_repeated_student_subject(value: str) -> str:
+    """Remove the common accidental duplication 'учащиеся ученики'."""
+    value = _normalise_text(value)
+    pattern = re.compile(r"\\b(учащиеся)\\s+(ученики)\\b", re.IGNORECASE)
+
+    def replace(match: re.Match[str]) -> str:
+        return "Ученики" if match.group(0)[:1].isupper() else "ученики"
+
+    return pattern.sub(replace, value)
+
+
 def _sentence(value: str) -> str:
     """Add terminal punctuation only when the supplied text has none."""
     value = _normalise_text(value)
@@ -110,39 +121,39 @@ def generate_feedback(
         f"На уроке обществознания были рассмотрены темы {topics_phrase}."
     ]
 
-    activity_text = _sentence(activities)
+    activity_text = _sentence(_normalize_repeated_student_subject(activities))
     if activity_text:
         paragraphs.append("В ходе занятия " + _lower_first(activity_text))
 
-    tasks_text = _sentence(tasks)
+    tasks_text = _sentence(_normalize_repeated_student_subject(tasks))
     if tasks_text:
         # Keep the teacher's sentence intact. A neutral label accepts either a
         # complete sentence or a concise description without forcing grammar.
         paragraphs.append("Практическая работа: " + tasks_text)
 
-    participation_text = _sentence(participation)
+    participation_text = _sentence(_normalize_repeated_student_subject(participation))
     if participation_text:
         paragraphs.append("Обсуждение и участие: " + participation_text)
 
-    strengths_text = _sentence(strengths)
+    strengths_text = _sentence(_normalize_repeated_student_subject(strengths))
     if strengths_text:
         paragraphs.append(
             "Положительным результатом стало то, что "
             + _lower_first(strengths_text)
         )
 
-    difficulties_text = _sentence(difficulties)
+    difficulties_text = _sentence(_normalize_repeated_student_subject(difficulties))
     if difficulties_text:
         paragraphs.append("Вместе с тем " + _lower_first(difficulties_text))
 
-    recommendations_text = _sentence(recommendations)
+    recommendations_text = _sentence(_normalize_repeated_student_subject(recommendations))
     if recommendations_text:
         paragraphs.append(
             "Для дальнейшей работы рекомендуется "
             + _lower_first(recommendations_text)
         )
 
-    observations_text = _sentence(additional_observations)
+    observations_text = _sentence(_normalize_repeated_student_subject(additional_observations))
     if observations_text:
         paragraphs.append(
             "Дополнительно можно отметить, что "
