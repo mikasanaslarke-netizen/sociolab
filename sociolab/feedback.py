@@ -31,6 +31,12 @@ def _normalise_text(value: str) -> str:
     return " ".join((value or "").split()).strip()
 
 
+def _lower_first(value: str) -> str:
+    """Lowercase the first character when embedding a supplied sentence in a clause."""
+    value = _normalise_text(value)
+    return value[:1].lower() + value[1:] if value else value
+
+
 def _sentence(value: str) -> str:
     """Add terminal punctuation only when the supplied text has none."""
     value = _normalise_text(value)
@@ -79,30 +85,34 @@ def generate_feedback(
 
     paragraphs = [
         (
-            f"На уроке обществознания в классе {class_name} "
-            f"рассматривались темы {topics_phrase}."
+            f"На уроке обществознания были рассмотрены темы {topics_phrase}."
         )
     ]
 
     activity_text = _sentence(activities)
     if activity_text:
-        paragraphs.append(activity_text)
+        paragraphs.append(
+            "В ходе занятия " + _lower_first(activity_text)
+        )
 
     strengths_text = _sentence(strengths)
     if strengths_text:
         paragraphs.append(
-            f"К результатам занятия можно отнести следующее: {strengths_text}"
+            "Положительным результатом стало то, что "
+            + _lower_first(strengths_text)
         )
 
     difficulties_text = _sentence(difficulties)
     if difficulties_text:
-        paragraphs.append(difficulties_text)
+        paragraphs.append(
+            "Вместе с тем " + _lower_first(difficulties_text)
+        )
 
     recommendations_text = _sentence(recommendations)
     if recommendations_text:
         paragraphs.append(
-            "Для дальнейшего закрепления материала рекомендуется: "
-            + recommendations_text
+            "Для закрепления материала рекомендуется "
+            + _lower_first(recommendations_text)
         )
 
     observations_text = _sentence(additional_observations)
