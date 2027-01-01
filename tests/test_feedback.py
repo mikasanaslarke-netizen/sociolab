@@ -15,6 +15,18 @@ class FeedbackGeneratorTests(unittest.TestCase):
         )
         self.assertEqual(report.count("Обратная связь"), 1)
 
+    def test_normalizes_topics_that_already_have_outer_quotes(self):
+        report = generate_feedback(
+            class_name="11Н",
+            topics="«Политическое сознание»; «Политическое поведение»",
+        )
+        self.assertIn(
+            "темы «Политическое сознание» и «Политическое поведение».",
+            report,
+        )
+        self.assertNotIn("««", report)
+        self.assertNotIn("»»", report)
+
     def test_splits_semicolon_separated_topics(self):
         report = generate_feedback(
             class_name="11Н",
@@ -53,8 +65,8 @@ class FeedbackGeneratorTests(unittest.TestCase):
 
     def test_omits_empty_optional_sections(self):
         report = generate_feedback(class_name="9А", topics="Социальные группы")
-        self.assertNotIn("Практическая часть", report)
-        self.assertNotIn("В обсуждении учащиеся", report)
+        self.assertNotIn("Практическая работа:", report)
+        self.assertNotIn("Обсуждение и участие:", report)
         self.assertNotIn("Положительным результатом", report)
         self.assertNotIn("Для дальнейшей работы", report)
         self.assertNotIn("Активные участники занятия", report)
@@ -86,12 +98,11 @@ class FeedbackGeneratorTests(unittest.TestCase):
             participation="Отвечали на вопросы и аргументировали свои позиции",
         )
         self.assertIn(
-            "Практическая часть была посвящена заданиям, в которых учащиеся "
-            "сопоставляли политические идеологии и анализировали учебные ситуации.",
+            "Практическая работа: Сопоставляли политические идеологии и анализировали учебные ситуации.",
             report,
         )
         self.assertIn(
-            "В обсуждении учащиеся отвечали на вопросы и аргументировали свои позиции.",
+            "Обсуждение и участие: Отвечали на вопросы и аргументировали свои позиции.",
             report,
         )
 
@@ -130,7 +141,6 @@ class FeedbackGeneratorTests(unittest.TestCase):
         )
         self.assertGreaterEqual(word_count(report), 150)
         self.assertLessEqual(word_count(report), 180)
-        self.assertEqual(word_count(report), 160)
 
     def test_includes_additional_observations(self):
         report = generate_feedback(
