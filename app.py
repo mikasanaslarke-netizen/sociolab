@@ -1,3 +1,5 @@
+import re
+
 import streamlit as st
 
 from sociolab.feedback import generate_feedback, word_count
@@ -10,7 +12,7 @@ st.set_page_config(
 
 st.title("SocioLab")
 st.subheader("Помощник учителя: обратная связь по уроку")
-st.caption("Версия 0.3.1 · исправлена грамматика формулировок")
+st.caption("Версия 0.3.2 · контроль качества исходных формулировок")
 st.write(
     "Заполните сведения о занятии. Чем конкретнее фактические наблюдения, "
     "тем содержательнее получится черновик. Пустые разделы будут пропущены."
@@ -62,6 +64,23 @@ with st.form("feedback_form"):
     submitted = st.form_submit_button("Сформировать черновик", type="primary")
 
 if submitted:
+    if tasks.strip() and re.search(r"\\b(научились|смогли|умеют|освоили)\\b", tasks, re.IGNORECASE):
+        st.warning(
+            "Поле «Практические задания» похоже описывает результат обучения. "
+            "Если это достижение учеников, перенесите его в поле «Успехи и сильные стороны»; "
+            "в практических заданиях укажите, что именно делали учащиеся."
+        )
+    if participation.strip() and re.search(
+        r"(затруднен|сложност|ошиб|путал|не смог)",
+        participation,
+        re.IGNORECASE,
+    ):
+        st.warning(
+            "Поле «Участие в обсуждении» содержит признаки затруднений. "
+            "Если вы описываете проблему, перенесите её в поле «Трудности», "
+            "а здесь укажите наблюдаемое участие учеников."
+        )
+
     st.session_state["generated_report"] = False
     try:
         report = generate_feedback(
