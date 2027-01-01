@@ -15,12 +15,23 @@ def _clean_lines(value: str) -> list[str]:
     return items
 
 
+def _strip_topic_quotes(value: str) -> str:
+    """Remove one matching pair of outer quotes before formatting the topic."""
+    value = value.strip()
+    quote_pairs = (("«", "»"), ("“", "”"), ("„", "“"), ("‘", "’"), ('"', '"'), ("'", "'"))
+    for left, right in quote_pairs:
+        if value.startswith(left) and value.endswith(right) and len(value) >= 2:
+            return value[len(left):len(value) - len(right)].strip()
+    return value
+
+
 def _clean_topics(value: str) -> list[str]:
-    """Split topics on new lines or semicolons and remove duplicates."""
+    """Split topics on new lines or semicolons, normalize quotes and remove duplicates."""
     topics: list[str] = []
     for line in (value or "").splitlines():
         for part in line.split(";"):
             item = re.sub(r"^(?:[-*•]\s*|\d+[.)]\s*)", "", part.strip()).strip()
+            item = _strip_topic_quotes(item)
             if item:
                 topics.append(item)
     return list(dict.fromkeys(topics))
@@ -105,16 +116,13 @@ def generate_feedback(
 
     tasks_text = _sentence(tasks)
     if tasks_text:
-        paragraphs.append(
-            "Практическая часть была посвящена заданиям, в которых учащиеся "
-            + _lower_first(tasks_text)
-        )
+        # Keep the teacher's sentence intact. A neutral label accepts either a
+        # complete sentence or a concise description without forcing grammar.
+        paragraphs.append("Практическая работа: " + tasks_text)
 
     participation_text = _sentence(participation)
     if participation_text:
-        paragraphs.append(
-            "В обсуждении учащиеся " + _lower_first(participation_text)
-        )
+        paragraphs.append("Обсуждение и участие: " + participation_text)
 
     strengths_text = _sentence(strengths)
     if strengths_text:
