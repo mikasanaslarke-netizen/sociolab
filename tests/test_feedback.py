@@ -53,8 +53,10 @@ class FeedbackGeneratorTests(unittest.TestCase):
 
     def test_omits_empty_optional_sections(self):
         report = generate_feedback(class_name="9А", topics="Социальные группы")
-        self.assertNotIn("К результатам занятия", report)
-        self.assertNotIn("рекомендуется:", report)
+        self.assertNotIn("Практическая часть", report)
+        self.assertNotIn("В обсуждении учащиеся", report)
+        self.assertNotIn("Положительным результатом", report)
+        self.assertNotIn("Для дальнейшей работы", report)
         self.assertNotIn("Активные участники занятия", report)
 
     def test_includes_teacher_supplied_facts_in_narrative(self):
@@ -70,11 +72,65 @@ class FeedbackGeneratorTests(unittest.TestCase):
             "В ходе занятия изучали уровни политического сознания и функции СМИ в политике.",
             "Положительным результатом стало то, что ученики научились различать политические знания и политическое сознание.",
             "Вместе с тем возникли затруднения при разграничении типов политической идеологии.",
-            "Для закрепления материала рекомендуется повторить основные признаки либерализма, консерватизма и социализма.",
+            "Для дальнейшей работы рекомендуется повторить основные признаки либерализма, консерватизма и социализма.",
         ):
             self.assertIn(phrase, report)
         self.assertNotIn("Темы:", report)
         self.assertNotIn("Что делали на уроке:", report)
+
+    def test_includes_tasks_and_participation(self):
+        report = generate_feedback(
+            class_name="11Н",
+            topics="Политическое поведение",
+            tasks="Сопоставляли политические идеологии и анализировали учебные ситуации",
+            participation="Отвечали на вопросы и аргументировали свои позиции",
+        )
+        self.assertIn(
+            "Практическая часть была посвящена заданиям, в которых учащиеся "
+            "сопоставляли политические идеологии и анализировали учебные ситуации.",
+            report,
+        )
+        self.assertIn(
+            "В обсуждении учащиеся отвечали на вопросы и аргументировали свои позиции.",
+            report,
+        )
+
+    def test_generates_target_length_when_teacher_provides_enough_detail(self):
+        report = generate_feedback(
+            class_name="11Н",
+            topics="Политическое сознание; Политическое поведение",
+            activities=(
+                "Изучали уровни политического сознания, разбирали сущность "
+                "политической идеологии, её основные виды и функции СМИ в политической жизни"
+            ),
+            tasks=(
+                "Сопоставляли признаки либерализма, консерватизма и социализма, "
+                "а также определяли, как идеологические установки связаны с политическим поведением"
+            ),
+            participation=(
+                "Отвечали на вопросы по изученному материалу, формулировали определения "
+                "и аргументировали различия между политическими знаниями и политическим сознанием"
+            ),
+            strengths=(
+                "Ученики научились различать политические знания и политическое сознание "
+                "и смогли объяснить роль идеологии в формировании политических взглядов"
+            ),
+            difficulties=(
+                "При разграничении типов политической идеологии возникали затруднения, "
+                "особенно при сравнении основных признаков либерализма, консерватизма и социализма"
+            ),
+            recommendations=(
+                "Повторить основные признаки трёх рассмотренных идеологий и дополнительно "
+                "отработать их распознавание в заданиях"
+            ),
+            additional_observations=(
+                "При разборе примеров полезно обращать внимание на конкретные признаки, "
+                "а не только на общее описание идеологии"
+            ),
+        )
+        self.assertGreaterEqual(word_count(report), 150)
+        self.assertLessEqual(word_count(report), 180)
+        self.assertEqual(word_count(report), 160)
 
     def test_includes_additional_observations(self):
         report = generate_feedback(
@@ -83,7 +139,7 @@ class FeedbackGeneratorTests(unittest.TestCase):
             additional_observations="При обсуждении учащиеся приводили примеры социальных ролей",
         )
         self.assertIn(
-            "При обсуждении учащиеся приводили примеры социальных ролей.",
+            "Дополнительно можно отметить, что при обсуждении учащиеся приводили примеры социальных ролей.",
             report,
         )
 
@@ -93,20 +149,20 @@ class FeedbackGeneratorTests(unittest.TestCase):
             topics="Социальные группы",
             activities="Выполнили задания.",
         )
-        self.assertIn("Выполнили задания.", report)
+        self.assertIn("В ходе занятия выполнили задания.", report)
         self.assertNotIn("задания..", report)
 
     def test_cleans_bulleted_lines(self):
         report = generate_feedback(
             class_name="9А",
             topics="- Социальные группы\n- Социальные нормы",
-            active_students="- Анна\n- Михаил",
+            active_students="- Несколько учеников\n- Группа 2",
         )
         self.assertIn(
             "темы «Социальные группы» и «Социальные нормы».",
             report,
         )
-        self.assertIn("Активные участники занятия: Анна, Михаил.", report)
+        self.assertIn("Активные участники занятия: Несколько учеников, Группа 2.", report)
         self.assertNotIn("- Социальные", report)
 
     def test_includes_only_explicitly_supplied_student_names(self):
@@ -124,6 +180,7 @@ class FeedbackGeneratorTests(unittest.TestCase):
         self.assertNotIn("Иванов", report)
         self.assertNotIn("Петров", report)
         self.assertNotIn("успешно освоили", report)
+        self.assertNotIn("активно участвовали", report)
 
     def test_normalises_whitespace(self):
         report = generate_feedback(
@@ -131,8 +188,16 @@ class FeedbackGeneratorTests(unittest.TestCase):
             topics="  Гражданское общество  ",
             activities="\nРазобрали   основные понятия.\n",
         )
+        self.assertIn("В ходе занятия разобрали основные понятия.", report)
         self.assertIn("Класс: 10П", report)
-        self.assertIn("Разобрали основные понятия.", report)
+
+    def test_preserves_initialisms(self):
+        report = generate_feedback(
+            class_name="11Н",
+            topics="Политика",
+            activities="СМИ выполняют важные функции в политической жизни",
+        )
+        self.assertIn("В ходе занятия СМИ выполняют важные функции", report)
 
     def test_requires_class(self):
         with self.assertRaisesRegex(ValueError, "класс"):
@@ -144,8 +209,6 @@ class FeedbackGeneratorTests(unittest.TestCase):
 
     def test_word_count_supports_russian_text(self):
         self.assertEqual(word_count("Обществознание — важный предмет для 10 класса."), 6)
-
-
 
 
 if __name__ == "__main__":
