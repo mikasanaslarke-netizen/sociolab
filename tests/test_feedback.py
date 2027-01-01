@@ -9,7 +9,10 @@ class FeedbackGeneratorTests(unittest.TestCase):
             class_name="10П",
             topics="Гражданское общество\nПравовое государство",
         )
-        self.assertIn("Темы: Гражданское общество, Правовое государство.", report)
+        self.assertIn(
+            "темы «Гражданское общество» и «Правовое государство».",
+            report,
+        )
         self.assertEqual(report.count("Обратная связь"), 1)
 
     def test_splits_semicolon_separated_topics(self):
@@ -18,7 +21,7 @@ class FeedbackGeneratorTests(unittest.TestCase):
             topics="Политическое сознание; Политическое поведение",
         )
         self.assertIn(
-            "Темы: Политическое сознание, Политическое поведение.",
+            "темы «Политическое сознание» и «Политическое поведение».",
             report,
         )
 
@@ -28,7 +31,7 @@ class FeedbackGeneratorTests(unittest.TestCase):
             topics="- Политическое сознание; - Политическое поведение",
         )
         self.assertIn(
-            "Темы: Политическое сознание, Политическое поведение.",
+            "темы «Политическое сознание» и «Политическое поведение».",
             report,
         )
 
@@ -39,30 +42,41 @@ class FeedbackGeneratorTests(unittest.TestCase):
         )
         self.assertEqual(report.count("Правовое государство"), 1)
 
-    def test_includes_only_sections_with_teacher_input(self):
+    def test_omits_empty_optional_sections(self):
         report = generate_feedback(class_name="9А", topics="Социальные группы")
-        self.assertNotIn("Что делали на уроке:", report)
-        self.assertNotIn("Успехи и сильные стороны:", report)
-        self.assertNotIn("Возникшие трудности:", report)
-        self.assertNotIn("Рекомендации:", report)
-        self.assertNotIn("Активные ученики:", report)
+        self.assertNotIn("К результатам занятия", report)
+        self.assertNotIn("рекомендуется:", report)
+        self.assertNotIn("Активные участники занятия", report)
 
-    def test_includes_supplied_sections(self):
+    def test_includes_teacher_supplied_facts_in_narrative(self):
         report = generate_feedback(
             class_name="11Н",
-            topics="Политическое сознание\nПолитическое поведение",
-            activities="Разобрали уровни политического сознания",
-            strengths="Большинство учеников различает основные понятия",
-            difficulties="Возникли затруднения при сравнении идеологий",
-            recommendations="Повторить признаки основных идеологий",
+            topics="Политическое сознание; Политическое поведение",
+            activities="Изучали уровни политического сознания и функции СМИ в политике",
+            strengths="Ученики научились различать политические знания и политическое сознание",
+            difficulties="Возникли затруднения при разграничении типов политической идеологии",
+            recommendations="Повторить основные признаки либерализма, консерватизма и социализма",
         )
         for phrase in (
-            "Разобрали уровни политического сознания.",
-            "Большинство учеников различает основные понятия.",
-            "Возникли затруднения при сравнении идеологий.",
-            "Повторить признаки основных идеологий.",
+            "Изучали уровни политического сознания и функции СМИ в политике.",
+            "Ученики научились различать политические знания и политическое сознание.",
+            "Возникли затруднения при разграничении типов политической идеологии.",
+            "Для дальнейшего закрепления материала рекомендуется: Повторить основные признаки либерализма, консерватизма и социализма.",
         ):
             self.assertIn(phrase, report)
+        self.assertNotIn("Темы:", report)
+        self.assertNotIn("Что делали на уроке:", report)
+
+    def test_includes_additional_observations(self):
+        report = generate_feedback(
+            class_name="9А",
+            topics="Социальные группы",
+            additional_observations="При обсуждении учащиеся приводили примеры социальных ролей",
+        )
+        self.assertIn(
+            "При обсуждении учащиеся приводили примеры социальных ролей.",
+            report,
+        )
 
     def test_does_not_add_duplicate_terminal_punctuation(self):
         report = generate_feedback(
@@ -70,7 +84,7 @@ class FeedbackGeneratorTests(unittest.TestCase):
             topics="Социальные группы",
             activities="Выполнили задания.",
         )
-        self.assertIn("Что делали на уроке: Выполнили задания.", report)
+        self.assertIn("Выполнили задания.", report)
         self.assertNotIn("задания..", report)
 
     def test_cleans_bulleted_lines(self):
@@ -79,8 +93,11 @@ class FeedbackGeneratorTests(unittest.TestCase):
             topics="- Социальные группы\n- Социальные нормы",
             active_students="- Анна\n- Михаил",
         )
-        self.assertIn("Темы: Социальные группы, Социальные нормы.", report)
-        self.assertIn("Активные ученики: Анна, Михаил.", report)
+        self.assertIn(
+            "темы «Социальные группы» и «Социальные нормы».",
+            report,
+        )
+        self.assertIn("Активные участники занятия: Анна, Михаил.", report)
         self.assertNotIn("- Социальные", report)
 
     def test_includes_only_explicitly_supplied_student_names(self):
@@ -89,7 +106,7 @@ class FeedbackGeneratorTests(unittest.TestCase):
             topics="Социальные группы",
             active_students="Анна\nМихаил",
         )
-        self.assertIn("Активные ученики: Анна, Михаил.", report)
+        self.assertIn("Активные участники занятия: Анна, Михаил.", report)
         self.assertNotIn("Иванов", report)
         self.assertNotIn("Петров", report)
 
@@ -106,7 +123,7 @@ class FeedbackGeneratorTests(unittest.TestCase):
             activities="\nРазобрали   основные понятия.\n",
         )
         self.assertIn("Класс: 10П", report)
-        self.assertIn("Что делали на уроке: Разобрали основные понятия.", report)
+        self.assertIn("Разобрали основные понятия.", report)
 
     def test_requires_class(self):
         with self.assertRaisesRegex(ValueError, "класс"):
@@ -118,6 +135,8 @@ class FeedbackGeneratorTests(unittest.TestCase):
 
     def test_word_count_supports_russian_text(self):
         self.assertEqual(word_count("Обществознание — важный предмет для 10 класса."), 6)
+
+
 
 
 if __name__ == "__main__":
