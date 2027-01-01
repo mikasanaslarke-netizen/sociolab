@@ -56,7 +56,7 @@ def _lower_first(value: str) -> str:
 def _normalize_repeated_student_subject(value: str) -> str:
     """Remove the common accidental duplication 'учащиеся ученики'."""
     value = _normalise_text(value)
-    pattern = re.compile(r"\\b(учащиеся)\\s+(ученики)\\b", re.IGNORECASE)
+    pattern = re.compile(r"\b(учащиеся)\s+(ученики)\b", re.IGNORECASE)
 
     def replace(match: re.Match[str]) -> str:
         return "Ученики" if match.group(0)[:1].isupper() else "ученики"
