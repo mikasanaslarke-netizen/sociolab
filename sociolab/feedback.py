@@ -20,7 +20,7 @@ def _clean_topics(value: str) -> list[str]:
     topics: list[str] = []
     for line in (value or "").splitlines():
         for part in line.split(";"):
-            item = re.sub(r"^(?:[-*•]\\s*|\\d+[.)]\\s*)", "", part.strip()).strip()
+            item = re.sub(r"^(?:[-*•]\s*|\d+[.)]\s*)", "", part.strip()).strip()
             if item:
                 topics.append(item)
     return list(dict.fromkeys(topics))
