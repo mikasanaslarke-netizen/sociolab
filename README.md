@@ -4,9 +4,11 @@
 
 **Open-source tools for Russian social studies teachers: evidence-based lesson feedback drafts, with OGE/EGE practice planned.**
 
-[Русская инструкция](README_RU.md) · [Field guide (Russian)](docs/field-guide.ru.md) · [Deployment guide](docs/deployment.md)
+[**Open live demo**](https://sociolab-social.streamlit.app/) · [Русская инструкция](README_RU.md) · [Field guide (Russian)](docs/field-guide.ru.md) · [Deployment guide](docs/deployment.md)
 
 SocioLab is an independent, teacher-oriented open-source project. Its first module turns teacher-provided lesson notes into an editable Russian-language feedback draft.
+
+**Try the public demo:** [sociolab-social.streamlit.app](https://sociolab-social.streamlit.app/)
 
 > **Current status:** early public prototype, version 0.3.2. The project is not affiliated with or endorsed by FIPI, any examination authority, or an education ministry.
 
