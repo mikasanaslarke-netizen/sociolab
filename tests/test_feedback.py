@@ -12,6 +12,16 @@ class FeedbackGeneratorTests(unittest.TestCase):
         self.assertIn("Темы: Гражданское общество, Правовое государство.", report)
         self.assertEqual(report.count("Обратная связь"), 1)
 
+    def test_splits_semicolon_separated_topics(self):
+        report = generate_feedback(
+            class_name="11Н",
+            topics="Политическое сознание; Политическое поведение",
+        )
+        self.assertIn(
+            "Темы: Политическое сознание, Политическое поведение.",
+            report,
+        )
+
     def test_removes_duplicate_topics(self):
         report = generate_feedback(
             class_name="10П",
