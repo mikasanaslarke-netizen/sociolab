@@ -22,6 +22,16 @@ class FeedbackGeneratorTests(unittest.TestCase):
             report,
         )
 
+    def test_splits_bulleted_semicolon_separated_topics(self):
+        report = generate_feedback(
+            class_name="11Н",
+            topics="- Политическое сознание; - Политическое поведение",
+        )
+        self.assertIn(
+            "Темы: Политическое сознание, Политическое поведение.",
+            report,
+        )
+
     def test_removes_duplicate_topics(self):
         report = generate_feedback(
             class_name="10П",
