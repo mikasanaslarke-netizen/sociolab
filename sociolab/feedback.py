@@ -15,6 +15,17 @@ def _clean_lines(value: str) -> list[str]:
     return items
 
 
+def _clean_topics(value: str) -> list[str]:
+    """Split topics on new lines or semicolons and remove duplicates."""
+    topics: list[str] = []
+    for line in (value or "").splitlines():
+        for part in line.split(";"):
+            item = re.sub(r"^(?:[-*•]\\s*|\\d+[.)]\\s*)", "", part.strip()).strip()
+            if item:
+                topics.append(item)
+    return list(dict.fromkeys(topics))
+
+
 def _normalise_text(value: str) -> str:
     """Collapse whitespace without changing the teacher's wording."""
     return " ".join((value or "").split()).strip()
@@ -49,7 +60,7 @@ def generate_feedback(
     omitted. The function does not infer student performance or invent details.
     """
     class_name = _normalise_text(class_name)
-    topic_list = list(dict.fromkeys(_clean_lines(topics)))
+    topic_list = _clean_topics(topics)
 
     if not class_name:
         raise ValueError("Необходимо указать класс.")
