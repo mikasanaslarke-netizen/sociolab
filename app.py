@@ -64,7 +64,7 @@ with st.form("feedback_form"):
     submitted = st.form_submit_button("Сформировать черновик", type="primary")
 
 if submitted:
-    if tasks.strip() and re.search(r"\\b(научились|смогли|умеют|освоили)\\b", tasks, re.IGNORECASE):
+    if tasks.strip() and re.search(r"\b(научились|смогли|умеют|освоили)\b", tasks, re.IGNORECASE):
         st.warning(
             "Поле «Практические задания» похоже описывает результат обучения. "
             "Если это достижение учеников, перенесите его в поле «Успехи и сильные стороны»; "
