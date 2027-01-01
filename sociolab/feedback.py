@@ -32,9 +32,14 @@ def _normalise_text(value: str) -> str:
 
 
 def _lower_first(value: str) -> str:
-    """Lowercase the first character when embedding a supplied sentence in a clause."""
+    """Lowercase a sentence's first letter when it is embedded in a clause.
+
+    Keep initialisms such as СМИ, ЕГЭ and ОГЭ capitalised.
+    """
     value = _normalise_text(value)
-    return value[:1].lower() + value[1:] if value else value
+    if not value or (len(value) > 1 and value[1].isupper()):
+        return value
+    return value[:1].lower() + value[1:]
 
 
 def _sentence(value: str) -> str:
@@ -47,7 +52,12 @@ def _sentence(value: str) -> str:
 
 def word_count(value: str) -> int:
     """Count words in Russian or English text."""
-    return len(re.findall(r"[A-Za-zА-Яа-яЁё0-9]+(?:[-’'][A-Za-zА-Яа-яЁё0-9]+)*", value or ""))
+    return len(
+        re.findall(
+            r"[A-Za-zА-Яа-яЁё0-9]+(?:[-’'][A-Za-zА-Яа-яЁё0-9]+)*",
+            value or "",
+        )
+    )
 
 
 def generate_feedback(
@@ -55,6 +65,8 @@ def generate_feedback(
     class_name: str,
     topics: str,
     activities: str = "",
+    tasks: str = "",
+    participation: str = "",
     strengths: str = "",
     difficulties: str = "",
     recommendations: str = "",
@@ -63,9 +75,9 @@ def generate_feedback(
 ) -> str:
     """Build a coherent report using only facts supplied by the teacher.
 
-    Multiple topic lines or semicolon-separated topics become one topic list.
-    The report is narrative rather than a mechanical list of form labels.
-    It does not invent classroom events, student results, or names.
+    Several topic lines or semicolon-separated topics become one topic list.
+    More detailed fields describe lesson content, practical tasks and class
+    participation. The report does not invent classroom events, results or names.
     """
     class_name = _normalise_text(class_name)
     topic_list = _clean_topics(topics)
@@ -84,15 +96,24 @@ def generate_feedback(
         topics_phrase = ", ".join(quoted_topics[:-1]) + " и " + quoted_topics[-1]
 
     paragraphs = [
-        (
-            f"На уроке обществознания были рассмотрены темы {topics_phrase}."
-        )
+        f"На уроке обществознания были рассмотрены темы {topics_phrase}."
     ]
 
     activity_text = _sentence(activities)
     if activity_text:
+        paragraphs.append("В ходе занятия " + _lower_first(activity_text))
+
+    tasks_text = _sentence(tasks)
+    if tasks_text:
         paragraphs.append(
-            "В ходе занятия " + _lower_first(activity_text)
+            "Практическая часть была посвящена заданиям, в которых учащиеся "
+            + _lower_first(tasks_text)
+        )
+
+    participation_text = _sentence(participation)
+    if participation_text:
+        paragraphs.append(
+            "В обсуждении учащиеся " + _lower_first(participation_text)
         )
 
     strengths_text = _sentence(strengths)
@@ -104,20 +125,21 @@ def generate_feedback(
 
     difficulties_text = _sentence(difficulties)
     if difficulties_text:
-        paragraphs.append(
-            "Вместе с тем " + _lower_first(difficulties_text)
-        )
+        paragraphs.append("Вместе с тем " + _lower_first(difficulties_text))
 
     recommendations_text = _sentence(recommendations)
     if recommendations_text:
         paragraphs.append(
-            "Для закрепления материала рекомендуется "
+            "Для дальнейшей работы рекомендуется "
             + _lower_first(recommendations_text)
         )
 
     observations_text = _sentence(additional_observations)
     if observations_text:
-        paragraphs.append(observations_text)
+        paragraphs.append(
+            "Дополнительно можно отметить, что "
+            + _lower_first(observations_text)
+        )
 
     students = _clean_lines(active_students)
     if students:
