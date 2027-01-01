@@ -27,6 +27,18 @@ class FeedbackGeneratorTests(unittest.TestCase):
         self.assertNotIn("««", report)
         self.assertNotIn("»»", report)
 
+    def test_removes_accidental_repeated_student_subject(self):
+        report = generate_feedback(
+            class_name="11Н",
+            topics="Политическое поведение",
+            tasks="учащиеся ученики научились различать политические знания",
+        )
+        self.assertIn(
+            "Практическая работа: ученики научились различать политические знания.",
+            report,
+        )
+        self.assertNotIn("учащиеся ученики", report)
+
     def test_splits_semicolon_separated_topics(self):
         report = generate_feedback(
             class_name="11Н",
