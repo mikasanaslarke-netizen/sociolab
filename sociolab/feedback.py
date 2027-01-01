@@ -53,11 +53,13 @@ def generate_feedback(
     difficulties: str = "",
     recommendations: str = "",
     active_students: str = "",
+    additional_observations: str = "",
 ) -> str:
-    """Build one editable report using only facts provided by the teacher.
+    """Build a coherent report using only facts supplied by the teacher.
 
-    Multiple topic lines are combined into one report. Empty optional fields are
-    omitted. The function does not infer student performance or invent details.
+    Multiple topic lines or semicolon-separated topics become one topic list.
+    The report is narrative rather than a mechanical list of form labels.
+    It does not invent classroom events, student results, or names.
     """
     class_name = _normalise_text(class_name)
     topic_list = _clean_topics(topics)
@@ -67,25 +69,54 @@ def generate_feedback(
     if not topic_list:
         raise ValueError("Необходимо указать хотя бы одну тему.")
 
-    sections = [
-        "Обратная связь по уроку обществознания",
-        f"Класс: {class_name}",
-        f"Темы: {', '.join(topic_list)}.",
+    quoted_topics = [f"«{topic}»" for topic in topic_list]
+    if len(quoted_topics) == 1:
+        topics_phrase = quoted_topics[0]
+    elif len(quoted_topics) == 2:
+        topics_phrase = " и ".join(quoted_topics)
+    else:
+        topics_phrase = ", ".join(quoted_topics[:-1]) + " и " + quoted_topics[-1]
+
+    paragraphs = [
+        (
+            f"На уроке обществознания в классе {class_name} "
+            f"рассматривались темы {topics_phrase}."
+        )
     ]
 
-    optional_sections = (
-        ("Что делали на уроке", activities),
-        ("Успехи и сильные стороны", strengths),
-        ("Возникшие трудности", difficulties),
-        ("Рекомендации", recommendations),
-    )
-    for heading, value in optional_sections:
-        text = _sentence(value)
-        if text:
-            sections.append(f"{heading}: {text}")
+    activity_text = _sentence(activities)
+    if activity_text:
+        paragraphs.append(activity_text)
+
+    strengths_text = _sentence(strengths)
+    if strengths_text:
+        paragraphs.append(
+            f"К результатам занятия можно отнести следующее: {strengths_text}"
+        )
+
+    difficulties_text = _sentence(difficulties)
+    if difficulties_text:
+        paragraphs.append(difficulties_text)
+
+    recommendations_text = _sentence(recommendations)
+    if recommendations_text:
+        paragraphs.append(
+            "Для дальнейшего закрепления материала рекомендуется: "
+            + recommendations_text
+        )
+
+    observations_text = _sentence(additional_observations)
+    if observations_text:
+        paragraphs.append(observations_text)
 
     students = _clean_lines(active_students)
     if students:
-        sections.append(f"Активные ученики: {', '.join(students)}.")
+        paragraphs.append(
+            f"Активные участники занятия: {', '.join(students)}."
+        )
 
-    return "\n\n".join(sections)
+    return (
+        "Обратная связь по уроку обществознания\n\n"
+        f"Класс: {class_name}\n\n"
+        + "\n\n".join(paragraphs)
+    )
